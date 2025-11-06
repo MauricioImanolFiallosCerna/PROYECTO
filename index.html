@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registro Escolar</title>
+  <style>
+    :root{
+      --bg:#f6f8fb; --card:#ffffff; --accent:#2563eb; --danger:#ef4444; --muted:#6b7280;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      
+    body{
+  margin:0;
+  color:#111827;
+  background: url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1600&q=80') no-repeat center center fixed;
+  background-size: cover;
+}
+
+    .container{ max-width:980px; margin:28px auto; padding:20px; }
+    header{ display:flex; gap:16px; align-items:center; margin-bottom:18px;}
+    h1{ font-size:1.4rem; margin:0; }
+    .card{
+  background: rgba(255,255,255,0.85);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 6px 18px rgba(11, 2, 100, 0.664);
+  backdrop-filter: blur(8px);
+}
+
+    form{ display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; }
+    label{ display:block; font-size:0.85rem; color:var(--muted); margin-bottom:6px; }
+    input[type="text"], input[type="date"], input[type="email"], input[type="tel"], select, textarea{
+      width:100%; padding:8px 10px; border:1px solid #e6e9ef; border-radius:8px; font-size:0.95rem;
+      background: #fff;
+    }
+    textarea{ min-height:70px; resize:vertical; }
+    .full{ grid-column:1/-1; }
+    .actions{ display:flex; gap:8px; align-items:center; }
+    button{ background:var(--accent); color:#fff; border:0; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; }
+    button.secondary{ background:#e5e7eb; color:#111827; }
+    button.danger{ background:var(--danger); }
+    .muted{ color:var(--muted); font-size:0.9rem; }
+    .photo-preview{ width:84px; height:84px; border-radius:8px; object-fit:cover; border:1px solid #e6e9ef; }
+    table{ width:100%; border-collapse:collapse; margin-top:12px; font-size:0.95rem; }
+    th, td{ padding:8px 10px; border-bottom:1px solid #f1f3f5; text-align:left; vertical-align:middle; }
+    th{ background:#fafafa; font-weight:700; color:#374151; }
+    .controls{ display:flex; gap:6px; }
+    .small{ padding:6px 8px; font-size:0.85rem; border-radius:8px; }
+    .note{ margin-top:8px; color:var(--muted); font-size:0.9rem; }
+    @media (max-width:720px){
+      form{ grid-template-columns:1fr; }
+      header{ flex-direction:column; align-items:flex-start; gap:6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Registro Escolar</h1>
+      <div class="muted">Formulario para registrar estudiantes — editable, con guardado local y exportación CSV.</div>
+    </header>
+
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title" style="margin:0 0 12px 0; font-size:1rem;">Formulario de estudiante</h2>
+
+      <form id="studentForm" novalidate>
+        <div>
+          <label for="studentId">Código / Matrícula *</label>
+          <input id="studentId" name="studentId" type="text" required placeholder="Ej: 2025-001">
+        </div>
+
+        <div>
+          <label for="fullName">Nombre completo *</label>
+          <input id="fullName" name="fullName" type="text" required placeholder="Ej: María Pérez">
+        </div>
+
+        <div>
+          <label for="birthDate">Fecha de nacimiento *</label>
+          <input id="birthDate" name="birthDate" type="date" required>
+        </div>
+
+        <div>
+          <label for="grade">Grado / Curso *</label>
+          <select id="grade" name="grade" required>
+            <option value="">-- Seleccionar --</option>
+            <option>Preescolar</option>
+            <option>Primero</option>
+            <option>Segundo</option>
+            <option>Tercero</option>
+            <option>Cuarto</option>
+            <option>Quinto</option>
+            <option>Sexto</option>
+            <option>Secundaria</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="gender">Género</label>
+          <select id="gender" name="gender">
+            <option value="">No especificar</option>
+            <option>Femenino</option>
+            <option>Masculino</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="guardian">Nombre del tutor / encargado</label>
+          <input id="guardian" name="guardian" type="text" placeholder="Ej: Juan López">
+        </div>
+
+        <div>
+          <label for="phone">Teléfono / Celular</label>
+          <input id="phone" name="phone" type="tel" placeholder="+503 7XXXXXXX">
+        </div>
+
+        <div>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="correo@ejemplo.com">
+        </div>
+
+        <div class="full">
+          <label for="address">Dirección</label>
+          <textarea id="address" name="address" placeholder="Dirección, barrio, ciudad..."></textarea>
+        </div>
+
+        <div>
+          <label for="enrollDate">Fecha de inscripción</label>
+          <input id="enrollDate" name="enrollDate" type="date">
+        </div>
+
+        <div>
+          <label for="photo">Foto (opcional)</label>
+          <input id="photo" name="photo" type="file" accept="image/*">
+        </div>
+
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img id="photoPreview" class="photo-preview" alt="Vista previa de la foto" src="" style="display:none;">
+          <div class="note">Sube una foto para previsualizarla. <br>Campos con * son obligatorios.</div>
+        </div>
+
+        <div class="full actions" style="justify-content:flex-end; margin-top:6px;">
+          <button type="submit" id="submitBtn">Guardar</button>
+          <button type="button" class="secondary" id="resetBtn">Nuevo</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" style="margin-top:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0; font-size:1rem;">Listado de estudiantes</h2>
+        <div class="controls">
+          <button class="small" id="exportCsv">Exportar CSV</button>
+          <button class="small" id="importSample">Cargar ejemplo</button>
+          <button class="small" id="clearAll">Borrar todo</button>
+        </div>
+      </div>
+
+      <div id="tableContainer" style="overflow:auto; margin-top:12px;">
+        <table id="studentsTable" aria-live="polite">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nombre</th>
+              <th>FN</th>
+              <th>Grado</th>
+              <th>Tutor</th>
+              <th>Tel</th>
+              <th>Inscripción</th>
+              <th>Foto</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="studentsBody">
+            <!-- filas -->
+          </tbody>
+        </table>
+      </div>
+      <div class="note">Los datos se guardan localmente en este navegador.</div>
+    </section>
+  </div>
+
+  <script>
+    // Estado en memoria
+    const STORAGE_KEY = 'registro_escolar_v1';
+    let students = [];
+    let editingId = null;
+
+    // Elementos DOM
+    const form = document.getElementById('studentForm');
+    const studentsBody = document.getElementById('studentsBody');
+    const photoInput = document.getElementById('photo');
+    const photoPreview = document.getElementById('photoPreview');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const exportCsvBtn = document.getElementById('exportCsv');
+    const importSampleBtn = document.getElementById('importSample');
+    const clearAllBtn = document.getElementById('clearAll');
+
+    // Inicializa
+    init();
+
+    function init(){
+      loadFromStorage();
+      renderTable();
+      attachEvents();
+    }
+
+    function attachEvents(){
+      photoInput.addEventListener('change', handlePhotoPreview);
+      form.addEventListener('submit', handleSubmit);
+      resetBtn.addEventListener('click', resetForm);
+      exportCsvBtn.addEventListener('click', exportCsv);
+      importSampleBtn.addEventListener('click', loadSampleData);
+      clearAllBtn.addEventListener('click', clearAllData);
+    }
+
+    function handlePhotoPreview(e){
+      const file = e.target.files[0];
+      if(!file){ photoPreview.style.display='none'; photoPreview.src=''; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        photoPreview.src = reader.result;
+        photoPreview.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleSubmit(e){
+      e.preventDefault();
+      // Validación simple (HTML5 already enforces required but we do extra)
+      const data = new FormData(form);
+      const studentObj = {
+        id: data.get('studentId').trim(),
+        name: data.get('fullName').trim(),
+        birthDate: data.get('birthDate'),
+        grade: data.get('grade'),
+        gender: data.get('gender'),
+        guardian: data.get('guardian')?.trim(),
+        phone: data.get('phone')?.trim(),
+        email: data.get('email')?.trim(),
+        address: data.get('address')?.trim(),
+        enrollDate: data.get('enrollDate'),
+        photo: null
+      };
+
+      // checks
+      if(!studentObj.id || !studentObj.name || !studentObj.birthDate || !studentObj.grade){
+        alert('Completa los campos obligatorios: Código, Nombre, Fecha de nacimiento y Grado.');
+        return;
+      }
+
+      // photo (if selected)
+      const file = photoInput.files[0];
+      if(file){
+        // convertir a dataURL síncrono via FileReader callback
+        const reader = new FileReader();
+        reader.onload = () => {
+          studentObj.photo = reader.result;
+          saveStudent(studentObj);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        // si estamos editando, mantener foto anterior
+        if(editingId){
+          const existing = students.find(s => s.id === editingId);
+          if(existing) studentObj.photo = existing.photo || null;
+        }
+        saveStudent(studentObj);
+      }
+    }
+
+    function saveStudent(studentObj){
+      if(editingId){
+        // editar: id antiguo puede cambiar — evitar duplicados
+        const idx = students.findIndex(s => s.id === editingId);
+        if(idx === -1){
+          alert('Error al editar: registro no encontrado.');
+          resetForm();
+          return;
+        }
+        // si cambio de id y ya existe otro con ese id
+        if(studentObj.id !== editingId && students.some(s => s.id === studentObj.id)){
+          alert('Ya existe otro estudiante con ese código. Usa uno diferente.');
+          return;
+        }
+        students[idx] = studentObj;
+        editingId = null;
+      } else {
+        // nuevo: verificar duplicado
+        if(students.some(s => s.id === studentObj.id)){
+          alert('Ya existe un estudiante con ese código. Usa otro código o edita el existente.');
+          return;
+        }
+        students.push(studentObj);
+      }
+      saveToStorage();
+      renderTable();
+      resetForm();
+    }
+
+    function renderTable(){
+      studentsBody.innerHTML = '';
+      if(students.length === 0){
+        studentsBody.innerHTML = '<tr><td colspan="9" style="color:var(--muted)">No hay registros todavía.</td></tr>';
+        return;
+      }
+      for(const s of students){
+        const tr = document.createElement('tr');
+
+        const tdPhoto = `<td>${s.photo ? '<img src="'+s.photo+'" alt="foto" style="width:48px;height:48px;border-radius:6px;object-fit:cover;">' : ''}</td>`;
+        tr.innerHTML = `
+          <td>${escapeHtml(s.id)}</td>
+          <td>${escapeHtml(s.name)}</td>
+          <td>${formatDate(s.birthDate)}</td>
+          <td>${escapeHtml(s.grade)}</td>
+          <td>${escapeHtml(s.guardian||'')}</td>
+          <td>${escapeHtml(s.phone||'')}</td>
+          <td>${formatDate(s.enrollDate)}</td>
+          <td>${s.photo ? '<img src="'+s.photo+'" alt="foto" style="width:48px;height:48px;border-radius:6px;object-fit:cover;">' : ''}</td>
+          <td>
+            <div class="controls">
+              <button class="small" onclick="editStudent('${encodeURIComponent(s.id)}')">Editar</button>
+              <button class="small" onclick="deleteStudent('${encodeURIComponent(s.id)}')">Eliminar</button>
+            </div>
+          </td>
+        `;
+        studentsBody.appendChild(tr);
+      }
+    }
+
+    // Helpers (se exportan al window para botones en HTML)
+    window.editStudent = function(encodedId){
+      const id = decodeURIComponent(encodedId);
+      const s = students.find(x => x.id === id);
+      if(!s) return alert('Registro no encontrado.');
+      editingId = id;
+      // rellenar form
+      form.studentId.value = s.id;
+      form.fullName.value = s.name;
+      form.birthDate.value = s.birthDate || '';
+      form.grade.value = s.grade || '';
+      form.gender.value = s.gender || '';
+      form.guardian.value = s.guardian || '';
+      form.phone.value = s.phone || '';
+      form.email.value = s.email || '';
+      form.address.value = s.address || '';
+      form.enrollDate.value = s.enrollDate || '';
+      // foto preview
+      if(s.photo){
+        photoPreview.src = s.photo;
+        photoPreview.style.display = 'block';
+      } else {
+        photoPreview.style.display = 'none';
+        photoPreview.src = '';
+      }
+      // clear file input
+      photoInput.value = '';
+      submitBtn.textContent = 'Actualizar';
+      window.scrollTo({top:0, behavior:'smooth'});
+    };
+
+    window.deleteStudent = function(encodedId){
+      const id = decodeURIComponent(encodedId);
+      if(!confirm('¿Eliminar este registro?')) return;
+      students = students.filter(s => s.id !== id);
+      saveToStorage();
+      renderTable();
+    };
+
+    function resetForm(){
+      form.reset();
+      photoPreview.style.display = 'none';
+      photoPreview.src = '';
+      photoInput.value = '';
+      editingId = null;
+      submitBtn.textContent = 'Guardar';
+    }
+
+    function saveToStorage(){
+      try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+      }catch(err){
+        console.error('Error guardando en storage', err);
+      }
+    }
+
+    function loadFromStorage(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(raw) students = JSON.parse(raw) || [];
+      }catch(err){
+        console.error('Error leyendo storage', err);
+        students = [];
+      }
+    }
+
+    function clearAllData(){
+      if(!confirm('¿Borrar todos los registros? Esta acción no se puede deshacer.')) return;
+      students = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderTable();
+    }
+
+    function formatDate(d){
+      if(!d) return '';
+      try{
+        const dt = new Date(d);
+        if(isNaN(dt)) return d;
+        return dt.toLocaleDateString();
+      }catch(e){ return d; }
+    }
+
+    function escapeHtml(text){
+      if(!text) return '';
+      return String(text)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#039;');
+    }
+
+    function exportCsv(){
+      if(students.length === 0){
+        alert('No hay registros para exportar.');
+        return;
+      }
+      const headers = ['Código','Nombre','FechaNacimiento','Grado','Género','Tutor','Teléfono','Email','Dirección','FechaInscripción'];
+      const rows = students.map(s => [
+        s.id, s.name, s.birthDate||'', s.grade||'', s.gender||'', s.guardian||'', s.phone||'', s.email||'', s.address||'', s.enrollDate||''
+      ]);
+      const csv = [headers, ...rows].map(r => r.map(cell => `"${String(cell||'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'registro_escolar.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function loadSampleData(){
+      if(!confirm('Cargar datos de ejemplo (añadirá 3 registros).')) return;
+      const sample = [
+        {
+          id: '2025-001',
+          name: 'María González',
+          birthDate: '2014-06-12',
+          grade: 'Tercero',
+          gender: 'Femenino',
+          guardian: 'Ana González',
+          phone: '+503 71234567',
+          email: 'maria.g@example.com',
+          address: 'Col. Los Robles, San Salvador',
+          enrollDate: '2025-02-01',
+          photo: null
+        },
+        {
+          id: '2025-002',
+          name: 'Carlos Ramírez',
+          birthDate: '2013-11-20',
+          grade: 'Cuarto',
+          gender: 'Masculino',
+          guardian: 'Luis Ramírez',
+          phone: '+503 70123456',
+          email: 'carlos.r@example.com',
+          address: 'Avenida Central, Santa Ana',
+          enrollDate: '2025-01-15',
+          photo: null
+        },
+        {
+          id: '2025-003',
+          name: 'Lucía Méndez',
+          birthDate: '2015-03-05',
+          grade: 'Segundo',
+          gender: 'Femenino',
+          guardian: 'Rosa Méndez',
+          phone: '+503 72233445',
+          email: 'lucia.m@example.com',
+          address: 'Barrio San José, San Miguel',
+          enrollDate: '2025-03-10',
+          photo: null
+        }
+      ];
+      // evitar duplicados por código
+      for(const s of sample){
+        if(!students.some(x => x.id === s.id)) students.push(s);
+      }
+      saveToStorage();
+      renderTable();
+    }
+  </script>
+</body>
+</html>
